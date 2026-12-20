@@ -13,17 +13,98 @@ const gear={weapon:'Arma inicial',armor:'Armadura de couro'};const weaponNames={
 function resize(){const r=scene.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0)}new ResizeObserver(resize).observe(scene);resize();
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2400)}
 function updateHud(){const s=stats[cls];document.getElementById('hptext').textContent=hp+'/'+s.hp;document.getElementById('mptext').textContent=mp+'/'+s.mp;document.getElementById('hpbar').style.width=hp/s.hp*100+'%';document.getElementById('mpbar').style.width=mp/s.mp*100+'%';document.getElementById('level').textContent='NÍVEL '+level+' · '+cls.toUpperCase();document.getElementById('questtext').textContent=quest===2?'MISSÃO CONCLUÍDA ✓':quest===1?'CRIATURAS: '+questKills+'/3':'MISSÃO: ENCONTRE MIRA'}
-function sprite(sx,sy,sw,sh,x,y,w,h){if(atlasReady)cx.drawImage(atlas,sx/2,sy/2,sw/2,sh/2,x,y,w,h)}
-function heroSprite(x,y,dir,frame){const row=C[cls],sx=(dir*4+(frame%4))*24,sy=row*44;sprite(sx,sy,24,42,x-16,y-35,32,42)}
-function tile(x,y,kind){const a={grass:[253,207,33,45],dirt:[286,207,35,45],flowers:[321,207,32,45],stone:[353,207,31,45]};sprite(...a[kind],x,y,48,48)}
-function drawWorld(){cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;const ox=-camX,oy=-camY;const grad=cx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#8fc3d2');grad.addColorStop(.38,'#b5c99e');grad.addColorStop(1,'#456c48');cx.fillStyle=grad;cx.fillRect(0,0,W,H);
-const startX=Math.floor(camX/48)*48-48,startY=Math.floor(camY/48)*48-48;for(let y=startY;y<camY+H+48;y+=48)for(let x=startX;x<camX+W+48;x+=48){let kind='grass';const pathX=house.x+house.w*.55+(y-house.y)*.34;if(Math.abs(x+24-pathX)<48)kind='dirt';else if(((x*13+y*7)%17)===0)kind='flowers';else if(((x*7+y*11)%29)===0)kind='stone';tile(x+ox,y+oy,kind)}
-const objects=[];for(let x=90;x<2100;x+=190){const yy=310+Math.sin(x*.018)*75;objects.push({type:'tree',x,y:yy})}objects.push({type:'house',x:house.x,y:house.y});objects.push({type:'well',x:850,y:365});objects.push({type:'fence',x:930,y:330});objects.push({type:'sign',x:420,y:390});objects.push({type:'mira',x:mira.x,y:mira.y});slimes.forEach(e=>{if(e.alive)objects.push({type:'slime',x:e.x,y:e.y,ref:e})});objects.push({type:'hero',x:player.x,y:player.y});objects.sort((a,b)=>a.y-b.y);
-for(const o of objects){const x=o.x+ox,y=o.y+oy;if(x< -180||x>W+180||y< -180||y>H+180)continue;if(o.type==='tree'){const pine=Math.round(o.x)%3===0;if(pine)sprite(121,196,28,60,x-22,y-60,44,68);else sprite(69,194,52,64,x-37,y-68,74,78)}else if(o.type==='house'){sprite(2,193,66,63,x-62,y-112,124,118);cx.fillStyle='#2a180e';cx.fillRect(x-9,y-27,18,30)}else if(o.type==='well')sprite(211,200,42,57,x-28,y-54,56,60);else if(o.type==='fence')sprite(147,205,48,34,x-48,y-34,96,45);else if(o.type==='sign')sprite(197,202,35,35,x-18,y-37,36,40);else if(o.type==='mira')drawCharacter(x,y,1,'Mira');else if(o.type==='slime'){if(o.ref.kind==='beast')sprite(204,231,24,27,x-16,y-26,32,29);else sprite(0,231,24,27,x-16,y-26,32,29);cx.fillStyle='#2b2118';cx.fillRect(x-20,y-38,40,4);cx.fillStyle='#d64e48';cx.fillRect(x-20,y-38,40*o.ref.hp/o.ref.max,4)}else if(o.type==='hero')heroSprite(x,y,player.dir,player.frame)}
-if(!inside){cx.font='bold 11px Georgia';cx.textAlign='center';cx.fillStyle='#fff0c7';cx.fillText('Mira',mira.x+ox,mira.y+oy-43);cx.textAlign='left'}
-if(attackFx>0){cx.save();cx.globalAlpha=Math.min(1,attackFx/12);cx.strokeStyle=cls==='Mago'?'#9deaff':cls==='Paladino'?'#ffe49a':'#fff0c2';cx.lineWidth=5;cx.beginPath();cx.arc(player.x+ox+(player.dir===2?26:player.dir===3?-26:0),player.y+oy-18,28,0,Math.PI*1.65);cx.stroke();cx.restore()}}
-function drawCharacter(x,y,dir,label){const sx=(dir*4+(Math.floor(tick/12)%4))*24;sprite(sx,176,24,42,x-16,y-35,32,42);cx.fillStyle='#fff0c7';cx.font='11px Georgia';cx.textAlign='center';cx.fillText(label,x,y-42);cx.textAlign='left'}
-function drawInterior(){cx.fillStyle='#76583b';cx.fillRect(0,0,W,H);cx.fillStyle='#5c3e2b';cx.fillRect(0,0,W,H*.58);for(let y=0;y<H*.58;y+=18){cx.strokeStyle='#3c281c';cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}cx.fillStyle='#ad8553';cx.fillRect(0,H*.58,W,H*.42);for(let x=0;x<W;x+=72){cx.strokeStyle='#805d39';cx.beginPath();cx.moveTo(x,H*.58);cx.lineTo(x+28,H);cx.stroke()}cx.fillStyle='#3e2a1c';cx.fillRect(W*.12,H*.13,W*.22,H*.23);cx.fillStyle='#94c2c0';cx.fillRect(W*.135,H*.145,W*.19,H*.2);cx.fillStyle='#624026';cx.fillRect(W*.225,H*.145,5,H*.2);cx.fillRect(W*.135,H*.235,W*.19,5);cx.fillStyle='#56351f';cx.fillRect(W*.73,H*.18,W*.16,H*.34);cx.fillStyle='#9a6b3c';cx.fillRect(W*.75,H*.2,W*.12,H*.3);cx.fillStyle='#392316';cx.fillRect(W*.75,H*.29,W*.12,5);cx.fillRect(W*.75,H*.39,W*.12,5);cx.fillStyle='#56341d';cx.fillRect(W*.36,H*.58,W*.28,18);cx.fillRect(W*.39,H*.61,10,50);cx.fillRect(W*.6,H*.61,10,50);cx.fillStyle='#b1844e';cx.fillRect(W*.34,H*.55,W*.32,12);cx.fillStyle='#8a3530';cx.fillRect(W*.37,H*.76,W*.27,H*.13);cx.strokeStyle='#d7ad69';cx.strokeRect(W*.38,H*.77,W*.25,H*.11);cx.fillStyle='#f4ddb0';cx.font='bold 18px Georgia';cx.textAlign='center';cx.fillText('CASA DE MIRA',W/2,28);cx.font='12px system-ui';cx.fillText('FALAR para sair pela porta',W/2,H-14);heroSprite(W*.5,H*.7,player.dir,player.frame);drawCharacter(W*.68,H*.7,1,'Mira');cx.textAlign='left'}
+
+/* Renderização pixel-art alinhada ao mundo: todos os objetos usam coordenadas de chão. */
+function rect(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function shadow(x,y,w=24){cx.fillStyle='#20351f88';cx.beginPath();cx.ellipse(x,y,w,6,0,0,Math.PI*2);cx.fill()}
+function drawTree(x,y,kind=0){
+ shadow(x,y,kind?27:31);
+ const trunk=kind?'#674329':'#79502e';rect(x-4,y-31,8,31,trunk);rect(x-8,y-19,5,8,trunk);
+ const colors=kind?['#174d38','#236b43','#398b50','#5b9c54']:['#1e5635','#2d7542','#438f4b','#75a957'];
+ const layers=[[-15,-64,30,20],[-22,-52,44,22],[-17,-39,34,19],[-11,-28,22,13]];
+ layers.forEach((a,i)=>{rect(x+a[0],y+a[1],a[2],a[3],colors[i]);rect(x+a[0]+4,y+a[1]+3,a[2]-9,4,'#a5c96b');});
+ rect(x-15,y-48,7,5,'#77ad5b');rect(x+7,y-58,6,5,'#8dbb62');
+}
+function drawHouse(x,y){
+ // Base da casa coincide com o chão; telhado e paredes são uma única construção.
+ shadow(x,y,76);rect(x-54,y-65,108,63,'#6c4328');rect(x-48,y-60,96,55,'#d4b17a');
+ rect(x-55,y-72,110,13,'#633b26');rect(x-62,y-80,124,12,'#9e3d2e');
+ for(let i=0;i<6;i++){rect(x-59+i*20,y-89+(i%2)*3,18,18,'#a94431');rect(x-57+i*20,y-91+(i%2)*3,14,4,'#d77a4a');}
+ rect(x-66,y-84,132,8,'#683a29');rect(x-43,y-51,22,22,'#79502e');rect(x-40,y-48,16,16,'#83b8b5');
+ rect(x+21,y-51,22,22,'#79502e');rect(x+24,y-48,16,16,'#83b8b5');
+ rect(x-10,y-39,22,37,'#59351f');rect(x-7,y-36,16,34,'#9b663b');rect(x+5,y-20,3,3,'#edc36c');
+ rect(x-55,y-8,110,6,'#8c5a35');rect(x-64,y-3,128,5,'#5a3b27');
+}
+function drawCharacter(x,y,dir,label,isHero=false){
+ shadow(x,y-1,15);
+ const walking=(moveX||moveY)!==0,step=walking?Math.floor(tick/7)%2:0;
+ const bob=walking&&step? -2:0, skin='#efbd91';
+ const palettes={Arqueiro:['#315b46','#8b5a32','#d6b77a'],Mago:['#4c397b','#a13d50','#d8b7e8'],Paladino:['#d5c39a','#8d9ba4','#e7c96e'],Guerreiro:['#76503a','#a23e32','#b8bfc3']};
+ const p=palettes[cls]||palettes.Arqueiro, coat=isHero?p[0]:'#6e477c',trim=isHero?p[2]:'#d7b66e';
+ // pernas animadas
+ rect(x-8,y-18+bob,6,10, '#46352d');rect(x+2,y-18+bob+(step?2:0),6,10,'#46352d');
+ rect(x-10,y-9+bob,9,4,'#392b24');rect(x+1,y-9+bob,10,4,'#392b24');
+ rect(x-10,y-30+bob,20,15,coat);rect(x-8,y-29+bob,16,3,trim);rect(x-3,y-25+bob,6,8,isHero?p[1]:'#9c5b9b');
+ rect(x-8,y-39+bob,16,12,skin);rect(x-10,y-42+bob,20,6,isHero?p[1]:'#65452e');rect(x-7,y-45+bob,14,4,isHero?p[1]:'#65452e');
+ // rosto e direção
+ rect(x+(dir===3?-6:dir===2?2:-4),y-35+bob,3,3,'#30251e');
+ if(isHero){
+   if(cls==='Arqueiro'){rect(x+ (dir===3?-15:dir===2?10:10),y-29+bob,3,18,'#a8793e');rect(x+(dir===3?-17:dir===2?12:12),y-28+bob,2,14,'#e0c17d');}
+   else if(cls==='Mago'){rect(x-12,y-47+bob,24,4,'#5b3a91');rect(x+10,y-38+bob,3,17,'#9a6b42');rect(x+8,y-42+bob,7,5,'#7ad9f2');}
+   else {rect(x-13,y-32+bob,5,12,'#c5cbd0');rect(x+8,y-33+bob,5,13,'#c5cbd0');}
+ }else{rect(x-9,y-44+bob,18,4,'#74408c');}
+ if(label){cx.font='10px Georgia';cx.textAlign='center';cx.fillStyle='#fff0c7';cx.fillText(label,x,y-51+bob);cx.textAlign='left'}
+}
+function drawEnemy(e,x,y){
+ shadow(x,y,15);const beast=e.kind==='beast';
+ rect(x-11,y-18,22,15,beast?'#8c5c35':'#65a84c');rect(x-9,y-25,18,10,beast?'#a97948':'#8bd45f');
+ rect(x-6,y-20,3,3,'#1c2418');rect(x+4,y-20,3,3,'#1c2418');rect(x-7,y-3,5,4,'#3b3327');rect(x+3,y-3,5,4,'#3b3327');
+ rect(x-17,y-34,34,4,'#31251c');rect(x-17,y-34,34*e.hp/e.max,4,'#db5549');
+}
+function drawWorld(){
+ cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;
+ const ox=-camX,oy=-camY;
+ const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#91c7d5');sky.addColorStop(.42,'#d4d9b0');sky.addColorStop(.43,'#7da66e');sky.addColorStop(1,'#477344');cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ // chão contínuo, com textura discreta e caminho que leva até a porta
+ rect(0,H*.43,W,H*.57,'#58834c');
+ for(let y=Math.floor(camY/48)*48;y<camY+H+48;y+=48)for(let x=Math.floor(camX/48)*48;x<camX+W+48;x+=48){
+   const sx=x+ox,sy=y+oy;
+   if(((x*17+y*31)%11)===0){rect(sx+13,sy+17,3,3,'#91a85d');rect(sx+17,sy+20,2,2,'#b1b96e')}
+   if(((x*7-y*13)%19)===0)rect(sx+30,sy+31,4,2,'#806d4c');
+ }
+ // trilha em perspectiva simples conectando o caminho à casa
+ cx.fillStyle='#a98b60';cx.beginPath();cx.moveTo((house.x+house.w/2-24)+ox,house.y+oy-3);cx.lineTo((house.x+house.w/2+24)+ox,house.y+oy-3);cx.lineTo((house.x+house.w/2+230)+ox,1050+oy);cx.lineTo((house.x+house.w/2-260)+ox,1050+oy);cx.closePath();cx.fill();
+ // horizonte e árvores com base fixada no solo
+ const objects=[];
+ for(let x=70;x<2150;x+=205){const yy=335+Math.sin(x*.014)*36;objects.push({type:'tree',x,y:yy,kind:Math.floor(x/205)%2})}
+ objects.push({type:'house',x:house.x+house.w/2,y:house.y+house.h});
+ objects.push({type:'mira',x:mira.x,y:mira.y});
+ slimes.forEach(e=>{if(e.alive)objects.push({type:'enemy',x:e.x,y:e.y,ref:e})});
+ objects.push({type:'hero',x:player.x,y:player.y});
+ objects.sort((a,b)=>a.y-b.y);
+ for(const o of objects){const x=o.x+ox,y=o.y+oy;if(x< -150||x>W+150||y< -150||y>H+100)continue;
+   if(o.type==='tree')drawTree(x,y,o.kind);
+   else if(o.type==='house')drawHouse(x,y);
+   else if(o.type==='mira')drawCharacter(x,y,1,'Mira',false);
+   else if(o.type==='enemy')drawEnemy(o.ref,x,y);
+   else drawCharacter(x,y,player.dir,null,true);
+ }
+ if(attackFx>0){cx.save();cx.globalAlpha=Math.min(1,attackFx/12);cx.strokeStyle=cls==='Mago'?'#9deaff':cls==='Paladino'?'#ffe49a':'#fff0c2';cx.lineWidth=5;cx.beginPath();cx.arc(player.x+ox+(player.dir===2?22:player.dir===3?-22:0),player.y+oy-24,26,0,Math.PI*1.7);cx.stroke();cx.restore();attackFx--}
+}
+function drawInterior(){
+ cx.fillStyle='#6f4b30';cx.fillRect(0,0,W,H);cx.fillStyle='#4a3020';cx.fillRect(0,0,W,H*.55);
+ for(let y=0;y<H*.55;y+=24){rect(0,y,W,2,'#382316');for(let x=(y%48?24:0);x<W;x+=48)rect(x,y,2,24,'#382316')}
+ cx.fillStyle='#b58b5c';cx.fillRect(0,H*.55,W,H*.45);
+ for(let y=H*.58;y<H;y+=34)for(let x=0;x<W;x+=58){rect(x,y,54,30,'#a67b4f');rect(x,y,54,2,'#7d5938')}
+ // janela, lareira, mesa, banco, tapete e estante medievais
+ rect(W*.12,H*.13,W*.22,H*.22,'#4a2c1a');rect(W*.135,H*.145,W*.19,H*.19,'#83b8b5');rect(W*.225,H*.145,4,H*.19,'#6b472c');rect(W*.135,H*.235,W*.19,4,'#6b472c');
+ rect(W*.72,H*.12,W*.17,H*.38,'#58351e');for(let y=H*.2;y<H*.48;y+=H*.12)rect(W*.74,y,W*.13,5,'#c09355');
+ rect(W*.39,H*.23,W*.22,H*.25,'#4a2b1d');rect(W*.42,H*.26,W*.16,H*.2,'#c65b32');rect(W*.47,H*.34,W*.06,H*.12,'#f2a34d');
+ rect(W*.31,H*.58,W*.38,14,'#694323');rect(W*.34,H*.61,9,42,'#4d301c');rect(W*.64,H*.61,9,42,'#4d301c');rect(W*.29,H*.56,W*.42,8,'#b1814d');
+ rect(W*.38,H*.77,W*.24,H*.12,'#7f3030');cx.strokeStyle='#d8b36c';cx.strokeRect(W*.39,H*.78,W*.22,H*.1);
+ cx.fillStyle='#f4ddb0';cx.font='bold 16px Georgia';cx.textAlign='center';cx.fillText('CASA DE MIRA',W/2,25);cx.font='12px system-ui';cx.fillText('FALAR para sair pela porta',W/2,H-12);
+ drawCharacter(W*.5,H*.72,player.dir,null,true);drawCharacter(W*.68,H*.72,1,'Mira',false);cx.textAlign='left';
+}
 function render(){if(!started)return;tick++;player.frame=moveX||moveY?Math.floor(tick/8)%4:0;camX=Math.max(0,Math.min(2100-W,player.x-W*.48));camY=Math.max(0,Math.min(850-H,player.y-H*.48));if(inside)drawInterior();else drawWorld();requestAnimationFrame(render)}
 function near(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<r}
 function attack(){if(!started||inside)return;const cost=cls==='Mago'?10:cls==='Paladino'?5:0;if(mp<cost){toast('Mana insuficiente.');return}mp-=cost;attackFx=12;const target=slimes.find(e=>e.alive&&Math.hypot(e.x-player.x,e.y-player.y)<76);if(target){target.hp-=stats[cls].atk;if(target.hp<=0){target.alive=false;kills++;if(quest===1)questKills=Math.min(3,questKills+1);toast('Criatura derrotada!');updateHud()}else toast('Acertou a criatura!')}else toast(cls==='Arqueiro'?'Flecha disparada!':cls==='Mago'?'Magia lançada!':cls==='Paladino'?'Golpe sagrado!':'Golpe de espada!');updateHud()}
