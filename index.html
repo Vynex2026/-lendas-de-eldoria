@@ -105,8 +105,8 @@ const weaponOptions={Arqueiro:['Arco simples','Arco reforçado'],Mago:['Cajado d
 const weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'Cajado rúnico':8,'Espada de treino':2,'Maça sagrada':6,'Espada de ferro':4,'Machado pesado':8};
 const armorOptions=['Armadura de iniciante','Armadura reforçada'];
 const classStats={Arqueiro:{hp:100,mp:60,damage:22},Mago:{hp:80,mp:110,damage:30},Paladino:{hp:130,mp:70,damage:18},Guerreiro:{hp:145,mp:45,damage:26}};
-const enemies=[{x:480,hp:45,max:45,alive:true},{x:760,hp:55,max:55,alive:true},{x:1120,hp:65,max:65,alive:true},{x:1580,hp:190,max:190,alive:true}];
-function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.69);ctx.setTransform(scale,0,0,scale,0,0)}
+const enemies=[{x:690,hp:45,max:45,alive:true},{x:970,hp:55,max:55,alive:true},{x:1260,hp:65,max:65,alive:true},{x:1680,hp:190,max:190,alive:true}];
+function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.59);ctx.setTransform(scale,0,0,scale,0,0)}
 new ResizeObserver(resize).observe(scene);resize();
 function say(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.opacity=0,2600)}
 function stats(){const s=classStats[cls];document.getElementById('hptext').textContent=hp+'/'+s.hp;document.getElementById('mptext').textContent=mp+'/'+s.mp;document.getElementById('hpbar').style.width=(hp/s.hp*100)+'%';document.getElementById('mpbar').style.width=(mp/s.mp*100)+'%';document.getElementById('level').textContent='NÍVEL 1 · '+cls.toUpperCase()}
@@ -127,7 +127,7 @@ for(let i=0;i<70;i++){const x=((i*137-cam*.45)%960+960)%960;const y=ground+22+((
 /* árvores e construções em camadas, com escala maior */
 if(ready){
  for(let i=0;i<8;i++){const tx=((i*245-cam*.58)%2100+2100)%2100-120;const tall=i%3===0;spr(tall?72:0,82,tall?39:69,tall?72:75,tx,ground-(tall?142:150),tall?76:132,tall?145:154)}
- const hx=300-cam*.92;
+ const hx=360-cam*.92;
  spr(120,82,95,104,hx,ground-170,154,174);
  /* placa e porta posicionadas no mesmo plano da casa */
  spr(180,0,28,76,hx+35,ground-96,48,96);ctx.fillStyle='#fff0c6';ctx.font='11px Georgia';ctx.textAlign='center';ctx.fillText('Mira',hx+59,ground-103);ctx.textAlign='left';
@@ -149,7 +149,7 @@ ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE B
 }
 function loop(){if(started){frame++;player.x=Math.max(20,Math.min(1900,player.x+move*3.7));if(move)face=move>0?1:-1;player.vy+=.5;player.y+=player.vy;if(player.y>ground-54){player.y=ground-54;player.vy=0}if(attackFx)attackFx--;cam=Math.max(0,Math.min(1100,player.x-350));draw()}requestAnimationFrame(loop)}
 function attack(){if(!started)return;const cost=cls==='Mago'?12:0;if(mp<cost){say('Mana insuficiente!');return}mp-=cost;attackFx=10;const e=enemies.find(e=>e.alive&&Math.abs(e.x-player.x-face*38)<78);if(e){e.hp-=classStats[cls].damage+(weaponBonus[equipment.weapon]||0);if(e.hp<=0){e.alive=false;kills++;say(e.max>100?'O Guardião caiu!':'Criatura derrotada!');document.getElementById('questshort').textContent='CRIATURAS: '+kills+'/3'}}else say('Ataque!');stats()}
-function talk(){if(!started)return;if(Math.abs(player.x-300)<105){say('Mira: A floresta está adoecendo. Derrote as criaturas sombrias e proteja Eldoria!');document.getElementById('questshort').textContent='MISSÃO: DERROTE 3 CRIATURAS'}else say('Não há ninguém por perto. Explore Brumaflor.')}
+function talk(){if(!started)return;if(Math.abs(player.x-420)<125){say('Mira: A floresta está adoecendo. Derrote as criaturas sombrias e proteja Eldoria!');document.getElementById('questshort').textContent='MISSÃO: DERROTE 3 CRIATURAS'}else say('Não há ninguém por perto. Explore Brumaflor.')}
 function jump(){if(started&&player.y>=ground-54){player.vy=-11}}
 function potion(){if(!started)return;if(potions<=0){say('Você não tem mais poções.');return}const s=classStats[cls];if(hp===s.hp&&mp===s.mp){say('Sua vida e mana já estão cheias.');return}potions--;hp=Math.min(s.hp,hp+40);mp=Math.min(s.mp,mp+25);stats();say('Poção usada! Restam '+potions+'.')}
 function panel(name){
