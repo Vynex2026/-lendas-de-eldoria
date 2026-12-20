@@ -134,11 +134,11 @@ if(ready){
  for(const wx of trees){const tx=wx-cam;if(tx< -180||tx>1080)continue;const pine=wx%3===0;const sw=pine?38:60,sh=76,sx=pine?72:0,sy=82,dw=pine?82:104,dh=pine?112:112,foot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(tx,foot-2,dw*.27,5,0,0,Math.PI*2);ctx.fill();spr(sx,sy,sw,sh,tx-dw/2,foot-dh,dw,dh)}
  const hx=420-cam,hw=164,hh=150,hfoot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(hx+hw*.5,hfoot-2,hw*.38,6,0,0,Math.PI*2);ctx.fill();spr(128,108,78,80,hx,hfoot-hh,hw,hh);
  /* Mira: NPC separado da casa e apoiado no chão. */
- const mx=mira.x-cam,mw=48,mh=82,mfoot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(mx,mfoot-1,17,4,0,0,Math.PI*2);ctx.fill();spr(180,25,29,51,mx-mw/2,mfoot-mh,mw,mh);
+ const mx=mira.x-cam,mw=48,mh=82,mfoot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(mx,mfoot-1,17,4,0,0,Math.PI*2);ctx.fill();const miraBob=Math.sin(frame*.065)*1.6;spr(180,25,29,51,mx-mw/2,mfoot-mh+miraBob,mw,mh);
  ctx.fillStyle='#fff0c7';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('Mira',mx,mfoot-mh-7);ctx.textAlign='left';
 }
 /* Criaturas ancoradas pela base dos pés na linha do chão. */
-enemies.forEach(e=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -90||ex>990)return;const ew=48,eh=82,foot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(ex,foot-1,17,4,0,0,Math.PI*2);ctx.fill();if(ready)spr(72,25,29,51,ex-ew/2,foot-eh,ew,eh);ctx.fillStyle='#241b18';ctx.fillRect(ex-23,foot-eh-9,46,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-23,foot-eh-9,46*e.hp/e.max,5)});
+enemies.forEach(e=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -90||ex>990)return;const ew=48,eh=82,foot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(ex,foot-1,17,4,0,0,Math.PI*2);ctx.fill();if(ready){const enemyBob=Math.sin(frame*.075+e.x*.03)*1.8;spr(72,25,29,51,ex-ew/2,foot-eh+enemyBob,ew,eh)}ctx.fillStyle='#241b18';ctx.fillRect(ex-23,foot-eh-9,46,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-23,foot-eh-9,46*e.hp/e.max,5)});
 /* personagem do jogador: escala proporcional e ancoragem pelos pés */
 const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
 const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
