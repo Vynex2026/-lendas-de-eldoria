@@ -142,7 +142,7 @@ enemies.forEach(e=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -90||ex>990)retur
 /* personagem do jogador: escala proporcional e ancoragem pelos pés */
 const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
 const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
-const bob=move?Math.abs(Math.sin(frame*.42))*4:Math.sin(frame*.055)*1.2,heroW=54,heroH=88,heroFeet=player.y+54+bob,heroTop=heroFeet-heroH;ctx.fillStyle='#29462d99';ctx.beginPath();ctx.ellipse(px+15,player.y+54,17,4,0,0,Math.PI*2);ctx.fill();if(ready){ctx.save();if(face<0){ctx.translate(px+heroW,0);ctx.scale(-1,1);spr(heroSrc[0],25,heroSrc[2],51,0,heroTop,heroW,heroH)}else spr(heroSrc[0],25,heroSrc[2],51,px-14,heroTop,heroW,heroH);ctx.restore()}
+const bob=move?Math.abs(Math.sin(frame*.42))*4:Math.sin(frame*.055)*1.2,heroW=54,heroH=88,heroFeet=player.y+54+bob,heroTop=heroFeet-heroH;ctx.fillStyle='#29462d99';ctx.beginPath();ctx.ellipse(px+15,player.y+54,17,4,0,0,Math.PI*2);ctx.fill();if(ready){const step=move?Math.sin(frame*.55)*.22:Math.sin(frame*.05)*.012;ctx.save();if(face<0){ctx.translate(px+40,0);ctx.scale(-1,1)}else ctx.translate(px-14,0);spr(heroSrc[0],25,heroSrc[2],34,0,heroTop,heroW,58);ctx.save();ctx.translate(heroW/2,heroTop+58);ctx.rotate(step);spr(heroSrc[0],59,heroSrc[2],17,-heroW/2,0,heroW,30);ctx.restore();ctx.restore()}
 else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+20,player.y-42,30,30);ctx.fillStyle='#3b755d';ctx.fillRect(px+12,player.y-12,46,48)}
 if(attackFx){ctx.strokeStyle='#f7d58a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px+35,ground-62,38,face===1?-.8:2.3,face===1?1.0:4.1);ctx.stroke()}
 ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE BRUMAFLOR',14,worldH>570?worldH*.08:24);
