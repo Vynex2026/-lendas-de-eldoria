@@ -121,9 +121,12 @@ ctx.fillStyle='#819c7d';ctx.beginPath();ctx.moveTo(0,ground-82);for(let x=0;x<=9
 ctx.fillStyle='#66866c';ctx.beginPath();ctx.moveTo(0,ground-40);for(let x=0;x<=960;x+=65)ctx.lineTo(x,ground-48-Math.sin((x+cam*.2)*.016)*15);ctx.lineTo(900,ground+8);ctx.lineTo(0,ground+8);ctx.closePath();ctx.fill();
 /* chão contínuo: sem a fileira artificial de tiles */
 ctx.fillStyle='#4e754d';ctx.fillRect(0,ground,900,worldH-ground);
-ctx.fillStyle='#6e9258';ctx.fillRect(0,ground,900,5);
-ctx.fillStyle='#3f6544';ctx.fillRect(0,ground+5,900,3);
-for(let i=0;i<70;i++){const x=((i*137-cam*.45)%960+960)%960;const y=ground+22+((i*47)%Math.max(30,worldH-ground-35));ctx.fillStyle=i%3===0?'#668b53':'#456e48';ctx.fillRect(x,y,2,2)}
+ctx.fillStyle='#6e9258';ctx.fillRect(0,ground,900,5);ctx.fillStyle='#3f6544';ctx.fillRect(0,ground+5,900,4);
+/* trilha de terra e pedras conduzindo até a casa */
+ctx.fillStyle='#927b58';ctx.beginPath();ctx.moveTo(360-cam*.18,ground+4);ctx.lineTo(520-cam*.18,ground+4);ctx.lineTo(900,worldH);ctx.lineTo(620,worldH);ctx.closePath();ctx.fill();
+for(let i=0;i<28;i++){const x=350+i*25-cam*.18;const y=ground+24+(i%5)*34;if(x>-20&&x<920){ctx.fillStyle=i%2?'#b6a078':'#776344';ctx.beginPath();ctx.ellipse(x,y,8,3,.08,0,Math.PI*2);ctx.fill()}}
+for(let i=0;i<150;i++){const x=((i*83-cam*.45)%960+960)%960;const y=ground+16+((i*61)%Math.max(30,worldH-ground-20));ctx.fillStyle=i%4===0?'#78965a':i%3===0?'#365f3e':'#5e824e';ctx.fillRect(x,y,2+(i%3),2)}
+for(let i=0;i<28;i++){const x=((i*127-cam*.72)%960+960)%960;const y=ground+18+((i*97)%Math.max(35,worldH-ground-25));ctx.strokeStyle='#8ba65d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x-3,y);ctx.moveTo(x,y+5);ctx.lineTo(x+3,y-2);ctx.stroke()}
 /* árvores e construções em camadas, com escala maior */
 if(ready){
  for(let i=0;i<8;i++){const tx=((i*245-cam*.58)%2100+2100)%2100-120;const tall=i%3===0;spr(tall?72:0,82,tall?39:69,tall?72:75,tx,ground-(tall?142:150),tall?76:132,tall?145:154)}
