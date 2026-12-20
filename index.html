@@ -106,7 +106,7 @@ const weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'
 const armorOptions=['Armadura de iniciante','Armadura reforçada'];
 const classStats={Arqueiro:{hp:100,mp:60,damage:22},Mago:{hp:80,mp:110,damage:30},Paladino:{hp:130,mp:70,damage:18},Guerreiro:{hp:145,mp:45,damage:26}};
 const enemies=[{x:820,hp:45,max:45,alive:true},{x:1100,hp:55,max:55,alive:true},{x:1390,hp:65,max:65,alive:true},{x:1780,hp:190,max:190,alive:true}];
-function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.48);ctx.setTransform(scale,0,0,scale,0,0)}
+function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.66);ctx.setTransform(scale,0,0,scale,0,0)}
 new ResizeObserver(resize).observe(scene);resize();
 function say(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.opacity=0,2600)}
 function stats(){const s=classStats[cls];document.getElementById('hptext').textContent=hp+'/'+s.hp;document.getElementById('mptext').textContent=mp+'/'+s.mp;document.getElementById('hpbar').style.width=(hp/s.hp*100)+'%';document.getElementById('mpbar').style.width=(mp/s.mp*100)+'%';document.getElementById('level').textContent='NÍVEL 1 · '+cls.toUpperCase()}
@@ -129,30 +129,30 @@ for(let i=0;i<150;i++){const x=((i*83-cam*.45)%960+960)%960;const y=ground+16+((
 for(let i=0;i<28;i++){const x=((i*127-cam*.72)%960+960)%960;const y=ground+18+((i*97)%Math.max(35,worldH-ground-25));ctx.strokeStyle='#8ba65d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x-3,y);ctx.moveTo(x,y+5);ctx.lineTo(x+3,y-2);ctx.stroke()}
 /* árvores e construções em camadas, com escala maior */
 if(ready){
- for(let i=0;i<10;i++){const tx=((i*245-cam*.58)%2450+2450)%2450-120;if(tx>350&&tx<690)continue;const tall=i%3===0;spr(tall?72:0,82,tall?39:69,tall?72:75,tx,ground-(tall?165:175),tall?88:148,tall?168:180)}
+ for(let i=0;i<10;i++){const tx=((i*245-cam*.58)%2450+2450)%2450-120;if(tx>330&&tx<720)continue;const tall=i%3===0;spr(tall?72:0,82,tall?39:69,tall?72:75,tx,ground-(tall?190:195),tall?108:170,tall?195:205)}
  const hx=470-cam*.92;
- spr(120,82,95,104,hx,ground-205,190,210);
+ spr(120,82,95,104,hx,ground-245,220,250);
  /* identificação de Mira integrada à fachada */
- ctx.fillStyle='#3b2519';ctx.fillRect(hx+43,ground-116,76,18);ctx.fillStyle='#f6dfad';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('MIRA',hx+81,ground-103);ctx.textAlign='left';
+ ctx.fillStyle='#3b2519';ctx.fillRect(hx+55,ground-138,86,20);ctx.fillStyle='#f6dfad';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('MIRA',hx+98,ground-124);ctx.textAlign='left';
 }
 /* Mira e criaturas ficam no plano do chão */
 enemies.forEach((e,i)=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -80||ex>980)return;
- if(ready){spr(72,0,29,76,ex-8,ground-91,56,91)}
+ if(ready){spr(72,0,29,76,ex-12,ground-118,74,118)}
  else{ctx.fillStyle='#78a96d';ctx.beginPath();ctx.ellipse(ex+18,ground-17,19,18,0,0,Math.PI*2);ctx.fill()}
  ctx.fillStyle='#2a2724';ctx.fillRect(ex-1,ground-103,42,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-1,ground-103,42*e.hp/e.max,5);
 });
 /* personagem do jogador: escala proporcional e ancoragem pelos pés */
 const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
 const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
-const bob=move?Math.sin(frame*.45)*2:0;const heroTop=player.y+54-130+bob;
-if(ready){ctx.save();if(face<0){ctx.translate(px+70,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,heroTop,82,130)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-14,heroTop,82,130);ctx.restore()}
-else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+13,player.y-30,22,22);ctx.fillStyle='#3b755d';ctx.fillRect(px+8,player.y-8,32,36)}
+const bob=move?Math.sin(frame*.45)*2:0;const heroTop=player.y+54-174+bob;
+if(ready){ctx.save();if(face<0){ctx.translate(px+96,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,heroTop,110,174)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-14,heroTop,110,174);ctx.restore()}
+else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+20,player.y-42,30,30);ctx.fillStyle='#3b755d';ctx.fillRect(px+12,player.y-12,46,48)}
 if(attackFx){ctx.strokeStyle='#f7d58a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px+35,ground-62,38,face===1?-.8:2.3,face===1?1.0:4.1);ctx.stroke()}
 ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE BRUMAFLOR',14,worldH>570?worldH*.08:24);
 }
 function loop(){if(started){frame++;player.x=Math.max(20,Math.min(1900,player.x+move*3.7));if(move)face=move>0?1:-1;player.vy+=.5;player.y+=player.vy;if(player.y>ground-54){player.y=ground-54;player.vy=0}if(attackFx)attackFx--;cam=Math.max(0,Math.min(1100,player.x-350));draw()}requestAnimationFrame(loop)}
 function attack(){if(!started)return;const cost=cls==='Mago'?12:0;if(mp<cost){say('Mana insuficiente!');return}mp-=cost;attackFx=10;const e=enemies.find(e=>e.alive&&Math.abs(e.x-player.x-face*38)<78);if(e){e.hp-=classStats[cls].damage+(weaponBonus[equipment.weapon]||0);if(e.hp<=0){e.alive=false;kills++;say(e.max>100?'O Guardião caiu!':'Criatura derrotada!');document.getElementById('questshort').textContent='CRIATURAS: '+kills+'/3'}}else say('Ataque!');stats()}
-function talk(){if(!started)return;if(Math.abs(player.x-551)<145){say('Mira: A floresta está adoecendo. Derrote as criaturas sombrias e proteja Eldoria!');document.getElementById('questshort').textContent='MISSÃO: DERROTE 3 CRIATURAS'}else say('Não há ninguém por perto. Explore Brumaflor.')}
+function talk(){if(!started)return;if(Math.abs(player.x-551)<155){say('Mira: A floresta está adoecendo. Derrote as criaturas sombrias e proteja Eldoria!');document.getElementById('questshort').textContent='MISSÃO: DERROTE 3 CRIATURAS'}else say('Não há ninguém por perto. Explore Brumaflor.')}
 function jump(){if(started&&player.y>=ground-54){player.vy=-11}}
 function potion(){if(!started)return;if(potions<=0){say('Você não tem mais poções.');return}const s=classStats[cls];if(hp===s.hp&&mp===s.mp){say('Sua vida e mana já estão cheias.');return}potions--;hp=Math.min(s.hp,hp+40);mp=Math.min(s.mp,mp+25);stats();say('Poção usada! Restam '+potions+'.')}
 function panel(name){
