@@ -106,9 +106,9 @@ const weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'
 const armorOptions=['Armadura de iniciante','Armadura reforçada'];
 const classStats={Arqueiro:{hp:100,mp:60,damage:22},Mago:{hp:80,mp:110,damage:30},Paladino:{hp:130,mp:70,damage:18},Guerreiro:{hp:145,mp:45,damage:26}};
 const enemies=[{x:850,hp:45,max:45,alive:true},{x:1120,hp:55,max:55,alive:true},{x:1450,hp:65,max:65,alive:true},{x:1840,hp:190,max:190,alive:true}];
-const mira={x:535};
+const mira={x:650};
 const trees=[90,250,730,980,1280,1580,2070,2260];
-function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.66);if(started&&player.vy===0)player.y=ground-54;ctx.setTransform(scale,0,0,scale,0,0)}
+function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.56);if(started&&player.vy===0)player.y=ground-54;ctx.setTransform(scale,0,0,scale,0,0)}
 new ResizeObserver(resize).observe(scene);resize();
 function say(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.opacity=0,2600)}
 function stats(){const s=classStats[cls];document.getElementById('hptext').textContent=hp+'/'+s.hp;document.getElementById('mptext').textContent=mp+'/'+s.mp;document.getElementById('hpbar').style.width=(hp/s.hp*100)+'%';document.getElementById('mpbar').style.width=(mp/s.mp*100)+'%';document.getElementById('level').textContent='NÍVEL 1 · '+cls.toUpperCase()}
@@ -131,18 +131,18 @@ for(let i=0;i<150;i++){const x=((i*83-cam*.45)%960+960)%960;const y=ground+16+((
 for(let i=0;i<28;i++){const x=((i*127-cam*.72)%960+960)%960;const y=ground+18+((i*97)%Math.max(35,worldH-ground-25));ctx.strokeStyle='#8ba65d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x-3,y);ctx.moveTo(x,y+5);ctx.lineTo(x+3,y-2);ctx.stroke()}
 /* Objetos fixos no mundo: mesma câmera e mesma linha de apoio. */
 if(ready){
- for(const wx of trees){const tx=wx-cam;if(tx< -180||tx>1080)continue;const pine=wx%3===0;const sw=pine?39:69,sh=pine?72:75,sx=pine?72:0,sy=82,dw=pine?76:116,dh=pine?140:126,foot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(tx,foot-2,dw*.27,5,0,0,Math.PI*2);ctx.fill();spr(sx,sy,sw,sh,tx-dw/2,foot-dh,dw,dh)}
- const hx=420-cam,hw=184,hh=194,hfoot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(hx+hw*.5,hfoot-2,hw*.38,6,0,0,Math.PI*2);ctx.fill();spr(120,82,95,104,hx,hfoot-hh,hw,hh);
+ for(const wx of trees){const tx=wx-cam;if(tx< -180||tx>1080)continue;const pine=wx%3===0;const sw=pine?38:60,sh=76,sx=pine?72:0,sy=82,dw=pine?82:104,dh=pine?112:112,foot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(tx,foot-2,dw*.27,5,0,0,Math.PI*2);ctx.fill();spr(sx,sy,sw,sh,tx-dw/2,foot-dh,dw,dh)}
+ const hx=420-cam,hw=164,hh=150,hfoot=ground+2;ctx.fillStyle='#29462d66';ctx.beginPath();ctx.ellipse(hx+hw*.5,hfoot-2,hw*.38,6,0,0,Math.PI*2);ctx.fill();spr(128,108,78,80,hx,hfoot-hh,hw,hh);
  /* Mira: NPC separado da casa e apoiado no chão. */
- const mx=mira.x-cam,mw=54,mh=104,mfoot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(mx,mfoot-1,17,4,0,0,Math.PI*2);ctx.fill();spr(180,0,29,76,mx-mw/2,mfoot-mh,mw,mh);
+ const mx=mira.x-cam,mw=48,mh=82,mfoot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(mx,mfoot-1,17,4,0,0,Math.PI*2);ctx.fill();spr(180,25,29,51,mx-mw/2,mfoot-mh,mw,mh);
  ctx.fillStyle='#fff0c7';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('Mira',mx,mfoot-mh-7);ctx.textAlign='left';
 }
 /* Criaturas ancoradas pela base dos pés na linha do chão. */
-enemies.forEach(e=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -90||ex>990)return;const ew=52,eh=96,foot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(ex,foot-1,17,4,0,0,Math.PI*2);ctx.fill();if(ready)spr(72,0,29,76,ex-ew/2,foot-eh,ew,eh);ctx.fillStyle='#241b18';ctx.fillRect(ex-23,foot-eh-9,46,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-23,foot-eh-9,46*e.hp/e.max,5)});
+enemies.forEach(e=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -90||ex>990)return;const ew=48,eh=82,foot=ground+1;ctx.fillStyle='#29462d88';ctx.beginPath();ctx.ellipse(ex,foot-1,17,4,0,0,Math.PI*2);ctx.fill();if(ready)spr(72,25,29,51,ex-ew/2,foot-eh,ew,eh);ctx.fillStyle='#241b18';ctx.fillRect(ex-23,foot-eh-9,46,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-23,foot-eh-9,46*e.hp/e.max,5)});
 /* personagem do jogador: escala proporcional e ancoragem pelos pés */
 const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
 const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
-const bob=move?Math.sin(frame*.45)*1.5:0,heroW=58,heroH=112,heroFeet=player.y+54+bob,heroTop=heroFeet-heroH;ctx.fillStyle='#29462d99';ctx.beginPath();ctx.ellipse(px+15,player.y+54,17,4,0,0,Math.PI*2);ctx.fill();if(ready){ctx.save();if(face<0){ctx.translate(px+heroW,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,heroTop,heroW,heroH)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-14,heroTop,heroW,heroH);ctx.restore()}
+const bob=move?Math.abs(Math.sin(frame*.42))*4:Math.sin(frame*.055)*1.2,heroW=54,heroH=88,heroFeet=player.y+54+bob,heroTop=heroFeet-heroH;ctx.fillStyle='#29462d99';ctx.beginPath();ctx.ellipse(px+15,player.y+54,17,4,0,0,Math.PI*2);ctx.fill();if(ready){ctx.save();if(face<0){ctx.translate(px+heroW,0);ctx.scale(-1,1);spr(heroSrc[0],25,heroSrc[2],51,0,heroTop,heroW,heroH)}else spr(heroSrc[0],25,heroSrc[2],51,px-14,heroTop,heroW,heroH);ctx.restore()}
 else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+20,player.y-42,30,30);ctx.fillStyle='#3b755d';ctx.fillRect(px+12,player.y-12,46,48)}
 if(attackFx){ctx.strokeStyle='#f7d58a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px+35,ground-62,38,face===1?-.8:2.3,face===1?1.0:4.1);ctx.stroke()}
 ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE BRUMAFLOR',14,worldH>570?worldH*.08:24);
