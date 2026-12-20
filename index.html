@@ -99,36 +99,54 @@ button{font:inherit;cursor:pointer}.classbtn,.mainbtn,.closebtn{border:1px solid
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),scene=document.getElementById('scene');
 const spriteSheet=new Image();spriteSheet.src='assets/sprites-atlas.png';
-let W=900,H=500,scale=1,cam=0,player={x:80,y:0,vy:0},cls='Arqueiro',started=false,face=1,attackFx=0,move=0,hp=100,mp=60,potions=3,herbs=2,coins=12,kills=0,frame=0;
+let W=900,H=500,worldH=500,ground=350,scale=1,cam=0,player={x:80,y:0,vy:0},cls='Arqueiro',started=false,face=1,attackFx=0,move=0,hp=100,mp=60,potions=3,herbs=2,coins=12,kills=0,frame=0;
 const equipment={weapon:'',armor:'Armadura de iniciante',accessory:'Nenhum'};
 const weaponOptions={Arqueiro:['Arco simples','Arco reforçado'],Mago:['Cajado de aprendiz','Cajado rúnico'],Paladino:['Espada de treino','Maça sagrada'],Guerreiro:['Espada de ferro','Machado pesado']};
 const weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'Cajado rúnico':8,'Espada de treino':2,'Maça sagrada':6,'Espada de ferro':4,'Machado pesado':8};
 const armorOptions=['Armadura de iniciante','Armadura reforçada'];
 const classStats={Arqueiro:{hp:100,mp:60,damage:22},Mago:{hp:80,mp:110,damage:30},Paladino:{hp:130,mp:70,damage:18},Guerreiro:{hp:145,mp:45,damage:26}};
 const enemies=[{x:480,hp:45,max:45,alive:true},{x:760,hp:55,max:55,alive:true},{x:1120,hp:65,max:65,alive:true},{x:1580,hp:190,max:190,alive:true}];
-const ground=390;
-function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;ctx.setTransform(scale,0,0,scale,0,0)}
+function resize(){const r=scene.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));W=canvas.width;H=canvas.height;scale=W/900;worldH=H/scale;ground=Math.round(worldH*.69);ctx.setTransform(scale,0,0,scale,0,0)}
 new ResizeObserver(resize).observe(scene);resize();
 function say(t){const el=document.getElementById('message');el.textContent=t;el.style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.opacity=0,2600)}
 function stats(){const s=classStats[cls];document.getElementById('hptext').textContent=hp+'/'+s.hp;document.getElementById('mptext').textContent=mp+'/'+s.mp;document.getElementById('hpbar').style.width=(hp/s.hp*100)+'%';document.getElementById('mpbar').style.width=(mp/s.mp*100)+'%';document.getElementById('level').textContent='NÍVEL 1 · '+cls.toUpperCase()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function draw(){const s=W/900;ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,900,500);ctx.imageSmoothingEnabled=false;
-let sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#75a7b9');sky.addColorStop(1,'#d5c99d');ctx.fillStyle=sky;ctx.fillRect(0,0,900,500);
+function draw(){
+const s=W/900;ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,900,worldH);ctx.imageSmoothingEnabled=false;
+const sky=ctx.createLinearGradient(0,0,0,ground+80);sky.addColorStop(0,'#75a9bd');sky.addColorStop(.58,'#b9c7ad');sky.addColorStop(1,'#e0c99a');ctx.fillStyle=sky;ctx.fillRect(0,0,900,worldH);
 const ready=spriteSheet.complete&&spriteSheet.naturalWidth>0;
 const spr=(sx,sy,sw,sh,dx,dy,dw,dh)=>{if(ready)ctx.drawImage(spriteSheet,sx,sy,sw,sh,Math.round(dx),Math.round(dy),dw,dh)};
-for(let i=0;i<9;i++){let tx=((i*190-cam*.27)%1600+1600)%1600-100;rect(tx,205,100,185,'#719080');rect(tx+15,170,68,65,'#47745c')}
-rect(0,ground,900,110,'#52734d');
-if(ready){for(let i=0;i<12;i++){let gx=((i*80-cam)%980+980)%980-40;spr(225,82,80,49,gx,ground+3,94,58)}
-for(let i=0;i<10;i++){let tx=((i*210-cam*.62)%2050+2050)%2050-100;spr(i%3===0?72:0,82,i%3===0?39:69,i%3===0?72:75,tx,ground-(i%3===0?90:95),i%3===0?52:92,i%3===0?96:100)}
-let hx=300-cam;spr(120,82,95,104,hx,ground-124,116,127);
-spr(180,0,28,76,286-cam,ground-75,40,82);
-}else{for(let i=0;i<9;i++){let tx=((i*170-cam)%1530+1530)%1530-60;rect(tx+30,ground-90,18,90,'#68452f');rect(tx,ground-140,80,65,'#28634b')}}
-enemies.forEach(e=>{if(!e.alive)return;let ex=e.x-cam;if(ex< -60||ex>960)return;rect(ex+5,ground-40,30,40,'#527f53');rect(ex+9,ground-53,22,18,'#7cb76b');rect(ex+11,ground-46,4,4,'#182b28');rect(ex+24,ground-46,4,4,'#182b28');rect(ex,ground-62,40,4,'#332e2b');rect(ex,ground-62,40*e.hp/e.max,4,'#d95c59')});
-let px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];const bob=move?Math.sin(frame*.45)*2:0;
-if(ready){ctx.save();if(face<0){ctx.translate(px+58,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,ground-91+bob,58,91)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-8,ground-91+bob,58,91);ctx.restore()}
-else{rect(px+7,ground-68,18,17,'#dfb58c');rect(px+5,ground-51,22,19,'#3b755d');rect(px+6,ground-32,8,8,'#473b39');rect(px+19,ground-32,8,8,'#473b39')}
-if(attackFx){rect(px+(face>0?25:-24),ground-48,28,6,'#f5d28a')}
-ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('FLORESTA DE BRUMAFLOR',14,24)}
+/* colinas distantes para dar profundidade ao cenário */
+ctx.fillStyle='#819c7d';ctx.beginPath();ctx.moveTo(0,ground-82);for(let x=0;x<=960;x+=80)ctx.lineTo(x,ground-80-Math.sin((x+cam*.12)*.012)*22);ctx.lineTo(900,ground+10);ctx.lineTo(0,ground+10);ctx.closePath();ctx.fill();
+ctx.fillStyle='#66866c';ctx.beginPath();ctx.moveTo(0,ground-40);for(let x=0;x<=960;x+=65)ctx.lineTo(x,ground-48-Math.sin((x+cam*.2)*.016)*15);ctx.lineTo(900,ground+8);ctx.lineTo(0,ground+8);ctx.closePath();ctx.fill();
+/* chão contínuo: sem a fileira artificial de tiles */
+ctx.fillStyle='#4e754d';ctx.fillRect(0,ground,900,worldH-ground);
+ctx.fillStyle='#6e9258';ctx.fillRect(0,ground,900,5);
+ctx.fillStyle='#3f6544';ctx.fillRect(0,ground+5,900,3);
+for(let i=0;i<70;i++){const x=((i*137-cam*.45)%960+960)%960;const y=ground+22+((i*47)%Math.max(30,worldH-ground-35));ctx.fillStyle=i%3===0?'#668b53':'#456e48';ctx.fillRect(x,y,2,2)}
+/* árvores e construções em camadas, com escala maior */
+if(ready){
+ for(let i=0;i<8;i++){const tx=((i*245-cam*.58)%2100+2100)%2100-120;const tall=i%3===0;spr(tall?72:0,82,tall?39:69,tall?72:75,tx,ground-(tall?142:150),tall?76:132,tall?145:154)}
+ const hx=300-cam*.92;
+ spr(120,82,95,104,hx,ground-170,154,174);
+ /* placa e porta posicionadas no mesmo plano da casa */
+ spr(180,0,28,76,hx+79,ground-82,48,86);
+}
+/* Mira e criaturas ficam no plano do chão */
+enemies.forEach((e,i)=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -80||ex>980)return;
+ if(ready){spr(72,0,29,76,ex-8,ground-91,56,91)}
+ else{ctx.fillStyle='#78a96d';ctx.beginPath();ctx.ellipse(ex+18,ground-17,19,18,0,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#2a2724';ctx.fillRect(ex-1,ground-103,42,5);ctx.fillStyle='#d94e4e';ctx.fillRect(ex-1,ground-103,42*e.hp/e.max,5);
+});
+/* personagem do jogador: escala proporcional e ancoragem pelos pés */
+const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
+const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
+const bob=move?Math.sin(frame*.45)*2:0;
+if(ready){ctx.save();if(face<0){ctx.translate(px+70,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,ground-112+bob,70,112)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-10,ground-112+bob,70,112);ctx.restore()}
+else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+13,ground-84,22,22);ctx.fillStyle='#3b755d';ctx.fillRect(px+8,ground-62,32,36)}
+if(attackFx){ctx.strokeStyle='#f7d58a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px+35,ground-62,38,face===1?-.8:2.3,face===1?1.0:4.1);ctx.stroke()}
+ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE BRUMAFLOR',14,worldH>570?worldH*.08:24);
+}
 function loop(){if(started){frame++;player.x=Math.max(20,Math.min(1900,player.x+move*3.7));if(move)face=move>0?1:-1;player.vy+=.5;player.y+=player.vy;if(player.y>ground-54){player.y=ground-54;player.vy=0}if(attackFx)attackFx--;cam=Math.max(0,Math.min(1100,player.x-350));draw()}requestAnimationFrame(loop)}
 function attack(){if(!started)return;const cost=cls==='Mago'?12:0;if(mp<cost){say('Mana insuficiente!');return}mp-=cost;attackFx=10;const e=enemies.find(e=>e.alive&&Math.abs(e.x-player.x-face*38)<78);if(e){e.hp-=classStats[cls].damage+(weaponBonus[equipment.weapon]||0);if(e.hp<=0){e.alive=false;kills++;say(e.max>100?'O Guardião caiu!':'Criatura derrotada!');document.getElementById('questshort').textContent='CRIATURAS: '+kills+'/3'}}else say('Ataque!');stats()}
 function talk(){if(!started)return;if(Math.abs(player.x-300)<105){say('Mira: A floresta está adoecendo. Derrote as criaturas sombrias e proteja Eldoria!');document.getElementById('questshort').textContent='MISSÃO: DERROTE 3 CRIATURAS'}else say('Não há ninguém por perto. Explore Brumaflor.')}
