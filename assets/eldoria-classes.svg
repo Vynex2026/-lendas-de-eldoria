@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="320" viewBox="0 0 180 320" shape-rendering="crispEdges">
+<defs>
+<g id="archer"><path fill="#d8a06e" d="M22 8h16v5h4v18H18V13h4z"/><path fill="#38251e" d="M18 8h5V3h18v5h5v8H18z"/><path fill="#315b42" d="M17 31h27v26H17z"/><path fill="#244432" d="M12 35h6v19h-6zm30 0h7v19h-7z"/><path fill="#69442d" d="M19 55h10v18H19zm16 0h10v18H35z"/><path fill="#c7a16b" d="M10 31h5v25h-5z"/><path fill="#b88945" d="M8 25h3v35H8z"/><path fill="#e2c37c" d="M8 23h3v5H8z"/><path fill="#1c3026" d="M27 17h3v3h-3z"/><path fill="#fff0c4" d="M38 18h2v2h-2z"/></g>
+<g id="mage"><path fill="#e4b88b" d="M22 10h17v20H18V15h4z"/><path fill="#45352d" d="M17 14h27v5H17z"/><path fill="#513c83" d="M14 31h34v29H14z"/><path fill="#32275d" d="M10 38h5v20h-5zm34 0h6v20h-6z"/><path fill="#5a3828" d="M18 59h11v14H18zm17 0h11v14H35z"/><path fill="#6c4c9e" d="M13 28h36v5H13z"/><path fill="#f4d17e" d="M45 3h3v28h-3z"/><path fill="#8ed5f2" d="M42 1h9v7h-9z"/><path fill="#25201c" d="M28 19h3v3h-3z"/></g>
+<g id="paladin"><path fill="#e2b88b" d="M22 9h17v21H18V14h4z"/><path fill="#c8c9c2" d="M18 7h23v7H18z"/><path fill="#b8c7c8" d="M14 31h34v29H14z"/><path fill="#718b91" d="M18 34h26v22H18z"/><path fill="#e5d8a7" d="M28 34h6v17h-6z"/><path fill="#9c713e" d="M19 59h10v14H19zm16 0h10v14H35z"/><path fill="#e0c36f" d="M9 31h5v29H9z"/><path fill="#b8c7c8" d="M7 29h8v5H7z"/><path fill="#27363a" d="M28 18h3v3h-3z"/></g>
+<g id="warrior"><path fill="#d8a16f" d="M22 9h17v21H18V14h4z"/><path fill="#5b3525" d="M16 10h6V4h21v6h5v8H16z"/><path fill="#315d9b" d="M14 31h34v28H14z"/><path fill="#1c3765" d="M10 36h7v21h-7zm32 0h8v21h-8z"/><path fill="#9a653e" d="M19 58h11v15H19zm16 0h11v15H35z"/><path fill="#b6a07a" d="M44 31h5v25h-5z"/><path fill="#d8c38e" d="M45 27h3v30h-3z"/><path fill="#28201b" d="M28 18h3v3h-3z"/></g>
+</defs>
+<g transform="translate(0 0)"><use href="#archer" x="0"/><use href="#archer" x="60"/><use href="#archer" x="120"/></g>
+<g transform="translate(0 80)"><use href="#mage" x="0"/><use href="#mage" x="60"/><use href="#mage" x="120"/></g>
+<g transform="translate(0 160)"><use href="#paladin" x="0"/><use href="#paladin" x="60"/><use href="#paladin" x="120"/></g>
+<g transform="translate(0 240)"><use href="#warrior" x="0"/><use href="#warrior" x="60"/><use href="#warrior" x="120"/></g>
+</svg>
