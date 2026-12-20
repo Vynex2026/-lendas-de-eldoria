@@ -17,56 +17,42 @@ function updateHud(){const s=stats[cls];document.getElementById('hptext').textCo
 /* Renderização pixel-art alinhada ao mundo: todos os objetos usam coordenadas de chão. */
 function rect(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function shadow(x,y,w=24){cx.fillStyle='#20351f88';cx.beginPath();cx.ellipse(x,y,w,6,0,0,Math.PI*2);cx.fill()}
+function atlasSprite(col,row,x,y,w,h,flip=false){
+ if(!atlasReady){return false}
+ cx.save();cx.imageSmoothingEnabled=false;
+ if(flip){cx.translate(x+w,y);cx.scale(-1,1);cx.drawImage(atlas,col*16,row*16,16,16,0,0,w,h)}
+ else cx.drawImage(atlas,col*16,row*16,16,16,x,y,w,h);
+ cx.restore();return true;
+}
 function drawTree(x,y,kind=0){
- shadow(x,y,kind?27:31);
- const trunk=kind?'#674329':'#79502e';rect(x-4,y-31,8,31,trunk);rect(x-8,y-19,5,8,trunk);
- const colors=kind?['#174d38','#236b43','#398b50','#5b9c54']:['#1e5635','#2d7542','#438f4b','#75a957'];
- const layers=[[-15,-64,30,20],[-22,-52,44,22],[-17,-39,34,19],[-11,-28,22,13]];
- layers.forEach((a,i)=>{rect(x+a[0],y+a[1],a[2],a[3],colors[i]);rect(x+a[0]+4,y+a[1]+3,a[2]-9,4,'#a5c96b');});
- rect(x-15,y-48,7,5,'#77ad5b');rect(x+7,y-58,6,5,'#8dbb62');
+ shadow(x,y,25);
+ atlasSprite(kind?1:0,6,x-30,y-70,60,70);
 }
 function drawHouse(x,y){
- // Base da casa coincide com o chão; telhado e paredes são uma única construção.
- shadow(x,y,76);rect(x-54,y-65,108,63,'#6c4328');rect(x-48,y-60,96,55,'#d4b17a');
- rect(x-55,y-72,110,13,'#633b26');rect(x-62,y-80,124,12,'#9e3d2e');
- for(let i=0;i<6;i++){rect(x-59+i*20,y-89+(i%2)*3,18,18,'#a94431');rect(x-57+i*20,y-91+(i%2)*3,14,4,'#d77a4a');}
- rect(x-66,y-84,132,8,'#683a29');rect(x-43,y-51,22,22,'#79502e');rect(x-40,y-48,16,16,'#83b8b5');
- rect(x+21,y-51,22,22,'#79502e');rect(x+24,y-48,16,16,'#83b8b5');
- rect(x-10,y-39,22,37,'#59351f');rect(x-7,y-36,16,34,'#9b663b');rect(x+5,y-20,3,3,'#edc36c');
- rect(x-55,y-8,110,6,'#8c5a35');rect(x-64,y-3,128,5,'#5a3b27');
+ shadow(x,y,58);
+ atlasSprite(4,6,x-66,y-102,132,104);
 }
 function drawCharacter(x,y,dir,label,isHero=false){
- shadow(x,y-1,15);
- const walking=(moveX||moveY)!==0,step=walking?Math.floor(tick/7)%2:0;
- const bob=walking&&step? -2:0, skin='#efbd91';
- const palettes={Arqueiro:['#315b46','#8b5a32','#d6b77a'],Mago:['#4c397b','#a13d50','#d8b7e8'],Paladino:['#d5c39a','#8d9ba4','#e7c96e'],Guerreiro:['#76503a','#a23e32','#b8bfc3']};
- const p=palettes[cls]||palettes.Arqueiro, coat=isHero?p[0]:'#6e477c',trim=isHero?p[2]:'#d7b66e';
- // pernas animadas
- rect(x-8,y-18+bob,6,10, '#46352d');rect(x+2,y-18+bob+(step?2:0),6,10,'#46352d');
- rect(x-10,y-9+bob,9,4,'#392b24');rect(x+1,y-9+bob,10,4,'#392b24');
- rect(x-10,y-30+bob,20,15,coat);rect(x-8,y-29+bob,16,3,trim);rect(x-3,y-25+bob,6,8,isHero?p[1]:'#9c5b9b');
- rect(x-8,y-39+bob,16,12,skin);rect(x-10,y-42+bob,20,6,isHero?p[1]:'#65452e');rect(x-7,y-45+bob,14,4,isHero?p[1]:'#65452e');
- // rosto e direção
- rect(x+(dir===3?-6:dir===2?2:-4),y-35+bob,3,3,'#30251e');
- if(isHero){
-   if(cls==='Arqueiro'){rect(x+ (dir===3?-15:dir===2?10:10),y-29+bob,3,18,'#a8793e');rect(x+(dir===3?-17:dir===2?12:12),y-28+bob,2,14,'#e0c17d');}
-   else if(cls==='Mago'){rect(x-12,y-47+bob,24,4,'#5b3a91');rect(x+10,y-38+bob,3,17,'#9a6b42');rect(x+8,y-42+bob,7,5,'#7ad9f2');}
-   else {rect(x-13,y-32+bob,5,12,'#c5cbd0');rect(x+8,y-33+bob,5,13,'#c5cbd0');}
- }else{rect(x-9,y-44+bob,18,4,'#74408c');}
- if(label){cx.font='10px Georgia';cx.textAlign='center';cx.fillStyle='#fff0c7';cx.fillText(label,x,y-51+bob);cx.textAlign='left'}
+ const row=isHero?({Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0):4;
+ const walking=(moveX||moveY)!==0;
+ const frame=walking?(Math.floor(tick/9)%4):0;
+ shadow(x,y,14);
+ const flip=dir===3;
+ atlasSprite(frame,row,x-25,y-58,50,58,flip);
+ if(label){cx.font='bold 10px Georgia';cx.textAlign='center';cx.fillStyle='#fff0c7';cx.shadowColor='#24150c';cx.shadowBlur=3;cx.fillText(label,x,y-64);cx.shadowBlur=0;cx.textAlign='left'}
 }
 function drawEnemy(e,x,y){
- shadow(x,y,15);const beast=e.kind==='beast';
- rect(x-11,y-18,22,15,beast?'#8c5c35':'#65a84c');rect(x-9,y-25,18,10,beast?'#a97948':'#8bd45f');
- rect(x-6,y-20,3,3,'#1c2418');rect(x+4,y-20,3,3,'#1c2418');rect(x-7,y-3,5,4,'#3b3327');rect(x+3,y-3,5,4,'#3b3327');
- rect(x-17,y-34,34,4,'#31251c');rect(x-17,y-34,34*e.hp/e.max,4,'#db5549');
+ shadow(x,y,14);
+ const row=5,col=e.kind==='slime'?0:3;
+ atlasSprite(col+(Math.floor(tick/16)%2),row,x-24,y-48,48,48);
+ cx.fillStyle='#261a12';cx.fillRect(x-17,y-57,34,4);cx.fillStyle='#d84e4a';cx.fillRect(x-17,y-57,34*e.hp/e.max,4);
 }
 function drawWorld(){
  cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;
  const ox=-camX,oy=-camY;
  const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#91c7d5');sky.addColorStop(.42,'#d4d9b0');sky.addColorStop(.43,'#7da66e');sky.addColorStop(1,'#477344');cx.fillStyle=sky;cx.fillRect(0,0,W,H);
  // chão contínuo, com textura discreta e caminho que leva até a porta
- rect(0,H*.43,W,H*.57,'#58834c');
+ rect(0,H*.43,W,H*.57,'#58834c');\n // textura do solo com tiles do atlas, repetida sem lacunas\n if(atlasReady){for(let yy=Math.floor(camY/32)*32;yy<camY+H+32;yy+=32)for(let xx=Math.floor(camX/32)*32;xx<camX+W+32;xx+=32){cx.drawImage(atlas,0,112,16,16,xx-camX,yy-camY,32,32)}}
  for(let y=Math.floor(camY/48)*48;y<camY+H+48;y+=48)for(let x=Math.floor(camX/48)*48;x<camX+W+48;x+=48){
    const sx=x+ox,sy=y+oy;
    if(((x*17+y*31)%11)===0){rect(sx+13,sy+17,3,3,'#91a85d');rect(sx+17,sy+20,2,2,'#b1b96e')}
