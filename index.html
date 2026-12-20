@@ -98,7 +98,11 @@ button{font:inherit;cursor:pointer}.classbtn,.mainbtn,.closebtn{border:1px solid
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),scene=document.getElementById('scene');
-let W=900,H=500,scale=1,cam=0,player={x:80,y:0,vy:0},cls='Arqueiro',started=false,face=1,attackFx=0,move=0,hp=100,mp=60,potions=3,herbs=2,coins=12,kills=0,frame=0;\nconst equipment={weapon:'',armor:'Armadura de iniciante',accessory:'Nenhum'};\nconst weaponOptions={Arqueiro:['Arco simples','Arco reforçado'],Mago:['Cajado de aprendiz','Cajado rúnico'],Paladino:['Espada de treino','Maça sagrada'],Guerreiro:['Espada de ferro','Machado pesado']};\nconst weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'Cajado rúnico':8,'Espada de treino':2,'Maça sagrada':6,'Espada de ferro':4,'Machado pesado':8};\nconst armorOptions=['Armadura de iniciante','Armadura reforçada'];
+let W=900,H=500,scale=1,cam=0,player={x:80,y:0,vy:0},cls='Arqueiro',started=false,face=1,attackFx=0,move=0,hp=100,mp=60,potions=3,herbs=2,coins=12,kills=0,frame=0;
+const equipment={weapon:'',armor:'Armadura de iniciante',accessory:'Nenhum'};
+const weaponOptions={Arqueiro:['Arco simples','Arco reforçado'],Mago:['Cajado de aprendiz','Cajado rúnico'],Paladino:['Espada de treino','Maça sagrada'],Guerreiro:['Espada de ferro','Machado pesado']};
+const weaponBonus={'Arco simples':2,'Arco reforçado':7,'Cajado de aprendiz':3,'Cajado rúnico':8,'Espada de treino':2,'Maça sagrada':6,'Espada de ferro':4,'Machado pesado':8};
+const armorOptions=['Armadura de iniciante','Armadura reforçada'];
 const classStats={Arqueiro:{hp:100,mp:60,damage:22},Mago:{hp:80,mp:110,damage:30},Paladino:{hp:130,mp:70,damage:18},Guerreiro:{hp:145,mp:45,damage:26}};
 const enemies=[{x:480,hp:45,max:45,alive:true},{x:760,hp:55,max:55,alive:true},{x:1120,hp:65,max:65,alive:true},{x:1580,hp:190,max:190,alive:true}];
 const ground=390;
