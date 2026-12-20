@@ -130,7 +130,7 @@ if(ready){
  const hx=300-cam*.92;
  spr(120,82,95,104,hx,ground-170,154,174);
  /* placa e porta posicionadas no mesmo plano da casa */
- spr(180,0,28,76,hx+79,ground-82,48,86);
+ spr(180,0,28,76,hx+35,ground-96,48,96);ctx.fillStyle='#fff0c6';ctx.font='11px Georgia';ctx.textAlign='center';ctx.fillText('Mira',hx+59,ground-103);ctx.textAlign='left';
 }
 /* Mira e criaturas ficam no plano do chão */
 enemies.forEach((e,i)=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -80||ex>980)return;
@@ -141,9 +141,9 @@ enemies.forEach((e,i)=>{if(!e.alive)return;const ex=e.x-cam;if(ex< -80||ex>980)r
 /* personagem do jogador: escala proporcional e ancoragem pelos pés */
 const px=player.x-cam;const row={Arqueiro:0,Mago:1,Paladino:2,Guerreiro:3}[cls]||0;
 const heroSrc=[[0,0,29,76],[36,0,30,76],[72,0,29,77],[108,0,26,76]][row];
-const bob=move?Math.sin(frame*.45)*2:0;
-if(ready){ctx.save();if(face<0){ctx.translate(px+70,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,ground-112+bob,70,112)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-10,ground-112+bob,70,112);ctx.restore()}
-else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+13,ground-84,22,22);ctx.fillStyle='#3b755d';ctx.fillRect(px+8,ground-62,32,36)}
+const bob=move?Math.sin(frame*.45)*2:0;const heroTop=player.y+54-112+bob;
+if(ready){ctx.save();if(face<0){ctx.translate(px+70,0);ctx.scale(-1,1);spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],0,heroTop,70,112)}else spr(heroSrc[0],heroSrc[1],heroSrc[2],heroSrc[3],px-10,heroTop,70,112);ctx.restore()}
+else{ctx.fillStyle='#dfb58c';ctx.fillRect(px+13,player.y-30,22,22);ctx.fillStyle='#3b755d';ctx.fillRect(px+8,player.y-8,32,36)}
 if(attackFx){ctx.strokeStyle='#f7d58a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(px+35,ground-62,38,face===1?-.8:2.3,face===1?1.0:4.1);ctx.stroke()}
 ctx.fillStyle='#fff2d0';ctx.font='bold 12px Georgia';ctx.fillText('FLORESTA DE BRUMAFLOR',14,worldH>570?worldH*.08:24);
 }
